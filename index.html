@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MoldCalc | Free Injection Molding Troubleshooter &amp; Tonnage Calculator</title>
+  <meta name="description" content="Free interactive injection molding defect troubleshooter, clamping force tonnage calculator, shot size utilization tool, and cooling time estimator." />
+  <link rel="canonical" href="https://mold.mynetcheckrrh.com/" />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-alt: #0b1220;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+    header { background: var(--surface-alt); border-bottom: 1px solid var(--border); padding: 1rem 1.5rem; position: sticky; top: 0; z-index: 50; }
+    .nav-wrap { max-width: 1120px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; }
+    .brand { font-size: 1.25rem; font-weight: 800; color: var(--text); text-decoration: none; }
+    .brand span { background: var(--accent); color: #0f172a; font-size: 0.72rem; padding: 0.15rem 0.45rem; border-radius: 4px; margin-left: 0.35rem; vertical-align: middle; text-transform: uppercase; }
+    nav a { color: var(--muted); text-decoration: none; margin-left: 1.25rem; font-size: 0.92rem; font-weight: 500; }
+    nav a:hover, nav a.active { color: var(--accent); }
+    .container { max-width: 1120px; margin: 0 auto; padding: 2rem 1.5rem; }
+    .hero { margin-bottom: 2rem; }
+    .hero h1 { font-size: 2rem; line-height: 1.2; margin-bottom: 0.65rem; }
+    .hero p { color: var(--muted); max-width: 780px; margin-bottom: 1rem; }
+    .quick-jump { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+    .quick-jump a { background: var(--surface); border: 1px solid var(--border); color: var(--accent); text-decoration: none; padding: 0.4rem 0.85rem; border-radius: 6px; font-size: 0.85rem; font-weight: 600; }
+    .quick-jump a:hover { border-color: var(--accent); }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 1.5rem; margin-bottom: 2rem; }
+    .card h2 { font-size: 1.35rem; margin-bottom: 0.4rem; }
+    .card-sub { color: var(--muted); font-size: 0.92rem; margin-bottom: 1.25rem; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; margin-bottom: 1rem; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; }
+    label { display: block; font-size: 0.85rem; font-weight: 600; color: var(--muted); margin-bottom: 0.35rem; }
+    input, select { width: 100%; padding: 0.65rem 0.75rem; background: var(--surface-alt); border: 1px solid var(--border); border-radius: 6px; color: var(--text); font-size: 0.95rem; }
+    input:focus, select:focus { outline: none; border-color: var(--accent); }
+    .defect-pills { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.25rem; }
+    .pill-btn { background: var(--surface-alt); border: 1px solid var(--border); color: var(--text); padding: 0.45rem 0.85rem; border-radius: 999px; font-size: 0.85rem; cursor: pointer; }
+    .pill-btn:hover { border-color: var(--accent); }
+    .pill-btn.active { background: var(--accent); color: #0f172a; border-color: var(--accent); font-weight: 700; }
+    .diag-panel { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 8px; padding: 1.25rem; }
+    .diag-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem; border-bottom: 1px solid var(--border); padding-bottom: 0.75rem; margin-bottom: 1rem; }
+    .diag-title { font-size: 1.2rem; font-weight: 700; color: var(--accent); }
+    .badge { font-size: 0.75rem; font-weight: 700; padding: 0.2rem 0.6rem; border-radius: 4px; background: rgba(56, 189, 248, 0.15); color: var(--accent); text-transform: uppercase; }
+    .diag-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.25rem; margin-top: 1rem; }
+    .diag-box h4 { font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin-bottom: 0.5rem; }
+    .diag-box ul, .diag-box ol { padding-left: 1.2rem; font-size: 0.92rem; }
+    .diag-box li { margin-bottom: 0.4rem; }
+    .result-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid var(--border); }
+    .stat-box { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 8px; padding: 0.9rem 1rem; }
+    .stat-label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
+    .stat-val { font-size: 1.4rem; font-weight: 800; color: var(--accent); margin-top: 0.2rem; }
+    .status-note { margin-top: 0.85rem; padding: 0.65rem 0.9rem; border-radius: 6px; font-size: 0.88rem; background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.35); color: #a7f3d0; }
+    .status-note.warn { background: rgba(245, 158, 11, 0.12); border-color: rgba(245, 158, 11, 0.4); color: #fde68a; }
+    .status-note.danger { background: rgba(239, 68, 68, 0.12); border-color: rgba(239, 68, 68, 0.4); color: #fecaca; }
+    .guide-item { border-top: 1px solid var(--border); padding-top: 1rem; margin-top: 1rem; }
+    .guide-item:first-of-type { border-top: none; padding-top: 0; margin-top: 0; }
+    .guide-item h3 { font-size: 1.08rem; color: var(--accent); margin-bottom: 0.35rem; }
+    .guide-item p { font-size: 0.93rem; color: #cbd5e1; margin-bottom: 0.5rem; }
+    .formula-tag { display: inline-block; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--surface-alt); border: 1px solid var(--border); padding: 0.25rem 0.6rem; border-radius: 5px; font-size: 0.84rem; color: #e2e8f0; margin-bottom: 0.5rem; }
+    .cross-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.85rem; margin-top: 1rem; }
+    .tool-link { display: block; background: var(--surface-alt); border: 1px solid var(--border); border-radius: 8px; padding: 0.9rem; text-decoration: none; color: var(--text); }
+    .tool-link:hover { border-color: var(--accent); }
+    .tool-link strong { color: var(--accent); display: block; font-size: 0.95rem; }
+    .tool-link span { color: var(--muted); font-size: 0.82rem; }
+    footer { background: var(--surface-alt); border-top: 1px solid var(--border); padding: 1.75rem 1.5rem; margin-top: 2.5rem; color: var(--muted); font-size: 0.86rem; }
+    .footer-wrap { max-width: 1120px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; }
+    .footer-links a { color: var(--muted); text-decoration: none; margin-left: 1rem; }
+    .footer-links a:hover { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav-wrap">
+      <a href="index.html" class="brand">MoldCalc <span>Process &amp; Tooling</span></a>
+      <nav>
+        <a href="index.html" class="active">Troubleshooter</a>
+        <a href="guides.html">Guides</a>
+        <a href="about.html">About</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1>Injection Molding Troubleshooter &amp; Process Calculators</h1>
+      <p>Diagnose molded part defects with step-by-step parameter adjustments, calculate press clamping tonnage, verify barrel shot utilization, and estimate minimum cooling times directly in your browser.</p>
+      <div class="quick-jump">
+        <a href="#troubleshooter">1. Defect Troubleshooter</a>
+        <a href="#tonnage-calc">2. Clamping Force (Tonnage)</a>
+        <a href="#shot-calc">3. Shot Size &amp; Barrel %</a>
+        <a href="#cooling-calc">4. Cooling Time Estimator</a>
+      </div>
+    </section>
+
+    <section class="card" id="troubleshooter">
+      <h2>1. Interactive Injection Molding Defect Troubleshooter</h2>
+      <p class="card-sub">Select a visual defect below or search by symptom to view primary root causes and prioritized machine corrections.</p>
+      <div class="grid-2">
+        <div>
+          <label for="defectSearch">Search Defect or Symptom</label>
+          <input type="text" id="defectSearch" placeholder="e.g., sink, flash, splay, short shot, burn, warp..." />
+        </div>
+        <div>
+          <label for="defectSelect">Select Defect Category</label>
+          <select id="defectSelect"></select>
+        </div>
+      </div>
+      <div class="defect-pills" id="defectPills"></div>
+      <div class="diag-panel">
+        <div class="diag-header">
+          <div class="diag-title" id="diagName">Short Shots (Incomplete Fill)</div>
+          <span class="badge" id="diagCategory">Filling &amp; Pressure</span>
+        </div>
+        <p id="diagSummary"></p>
+        <div class="diag-grid">
+          <div class="diag-box">
+            <h4>Primary Root Causes</h4>
+            <ul id="diagCauses"></ul>
+          </div>
+          <div class="diag-box">
+            <h4>Prioritized Corrective Actions</h4>
+            <ol id="diagFixes"></ol>
+          </div>
+          <div class="diag-box">
+            <h4>Tooling &amp; Material Checks</h4>
+            <ul id="diagTooling"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="tonnage-calc">
+      <h2>2. Clamping Force (Tonnage) Calculator</h2>
+      <p class="card-sub">Estimate required press clamping tonnage from total projected part and runner area and resin cavity pressure factor.</p>
+      <div class="grid-3">
+        <div>
+          <label for="clampUnit">Unit System</label>
+          <select id="clampUnit">
+            <option value="imperial">Imperial (in&sup2;, Tons/in&sup2;, US Tons)</option>
+            <option value="metric">Metric (cm&sup2;, Metric Tonnes)</option>
+          </select>
+        </div>
+        <div>
+          <label for="partArea" id="partAreaLabel">Projected Area per Cavity (in&sup2;)</label>
+          <input type="number" id="partArea" value="8.5" step="0.1" min="0" />
+        </div>
+        <div>
+          <label for="cavityCount">Number of Cavities</label>
+          <input type="number" id="cavityCount" value="4" step="1" min="1" />
+        </div>
+        <div>
+          <label for="runnerArea" id="runnerAreaLabel">Cold Runner Projected Area (in&sup2;)</label>
+          <input type="number" id="runnerArea" value="6.0" step="0.1" min="0" />
+        </div>
+        <div>
+          <label for="resinFactor">Resin Pressure Factor</label>
+          <select id="resinFactor">
+            <option value="2.5">PP / PE (Low Viscosity &mdash; 2.5 tons/in&sup2;)</option>
+            <option value="3.0" selected>ABS / PS / HIPS (Medium &mdash; 3.0 tons/in&sup2;)</option>
+            <option value="3.5">PA6 / PA66 Nylon (Medium-High &mdash; 3.5 tons/in&sup2;)</option>
+            <option value="4.0">PC / PMMA Acrylic (High Viscosity &mdash; 4.0 tons/in&sup2;)</option>
+            <option value="4.5">Glass-Filled Engineering Resins (4.5 tons/in&sup2;)</option>
+            <option value="5.0">Thin-Wall / High-Pressure Packaging (5.0 tons/in&sup2;)</option>
+          </select>
+        </div>
+        <div>
+          <label for="safetyMargin">Safety Margin (%)</label>
+          <input type="number" id="safetyMargin" value="15" step="5" min="0" max="100" />
+        </div>
+      </div>
+      <div class="result-strip">
+        <div class="stat-box">
+          <div class="stat-label">Total Projected Area</div>
+          <div class="stat-val" id="resTotalArea">40.00 in&sup2;</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Base Clamping Force</div>
+          <div class="stat-val" id="resBaseTons">120.0 Tons</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Recommended Press Tonnage</div>
+          <div class="stat-val" id="resRecTons">138.0 Tons</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="shot-calc">
+      <h2>3. Shot Size &amp; Barrel Capacity Utilization Calculator</h2>
+      <p class="card-sub">Check whether your total shot weight sits inside the optimal 20% to 80% barrel capacity window to prevent resin degradation or cushion loss.</p>
+      <div class="grid-3">
+        <div>
+          <label for="partWeight">Single Part Weight (g)</label>
+          <input type="number" id="partWeight" value="18.5" step="0.1" min="0" />
+        </div>
+        <div>
+          <label for="shotCavities">Number of Cavities</label>
+          <input type="number" id="shotCavities" value="4" step="1" min="1" />
+        </div>
+        <div>
+          <label for="runnerWeight">Cold Runner + Sprue Weight (g)</label>
+          <input type="number" id="runnerWeight" value="21.0" step="0.1" min="0" />
+        </div>
+        <div>
+          <label for="barrelRatedOz">Machine Max Shot Capacity (oz PS)</label>
+          <input type="number" id="barrelRatedOz" value="8.0" step="0.5" min="0.1" />
+        </div>
+        <div>
+          <label for="resinSg">Resin Specific Gravity</label>
+          <select id="resinSg">
+            <option value="0.91">PP (0.91 g/cm&sup3;)</option>
+            <option value="0.95">HDPE / LDPE (0.95 g/cm&sup3;)</option>
+            <option value="1.05" selected>ABS / PS (1.05 g/cm&sup3;)</option>
+            <option value="1.14">PA6 / PA66 Nylon (1.14 g/cm&sup3;)</option>
+            <option value="1.20">Polycarbonate PC (1.20 g/cm&sup3;)</option>
+            <option value="1.35">PVC / Glass-Filled Nylon (1.35 g/cm&sup3;)</option>
+            <option value="1.41">POM Acetal (1.41 g/cm&sup3;)</option>
+          </select>
+        </div>
+      </div>
+      <div class="result-strip">
+        <div class="stat-box">
+          <div class="stat-label">Total Shot Weight</div>
+          <div class="stat-val" id="resShotGrams">95.0 g</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Adjusted Barrel Capacity</div>
+          <div class="stat-val" id="resBarrelGrams">226.8 g</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Barrel Utilization</div>
+          <div class="stat-val" id="resBarrelPct">41.9%</div>
+        </div>
+      </div>
+      <div class="status-note" id="shotStatus">Optimal Utilization (20%&ndash;80%): Healthy residence time and stable cushion control.</div>
+    </section>
+
+    <section class="card" id="cooling-calc">
+      <h2>4. Minimum Cooling Time Estimator</h2>
+      <p class="card-sub">Estimate part cooling time based on maximum nominal wall thickness and polymer thermal diffusivity.</p>
+      <div class="grid-3">
+        <div>
+          <label for="wallThick">Max Nominal Wall Thickness (mm)</label>
+          <input type="number" id="wallThick" value="2.5" step="0.1" min="0.2" />
+        </div>
+        <div>
+          <label for="coolingResin">Resin Family</label>
+          <select id="coolingResin">
+            <option value="1.30">PP / HDPE (Semi-Crystalline &mdash; slower cooling)</option>
+            <option value="1.15" selected>ABS / PS / PC (Amorphous &mdash; standard)</option>
+            <option value="1.05">PA6 / PA66 / POM (Engineering Semi-Crystalline)</option>
+            <option value="0.85">Glass-Filled Compounds (Higher thermal conductivity)</option>
+          </select>
+        </div>
+        <div>
+          <label for="moldTempCond">Mold Cooling Condition</label>
+          <select id="moldTempCond">
+            <option value="1.0" selected>Standard Chilled / Tower Water (20&ndash;40 &deg;C)</option>
+            <option value="1.25">Heated Mold for Gloss / Engineering Resin (60&ndash;90 &deg;C)</option>
+            <option value="1.50">Hot Oil / High-Temp Resin Mold (100+ &deg;C)</option>
+          </select>
+        </div>
+      </div>
+      <div class="result-strip">
+        <div class="stat-box">
+          <div class="stat-label">Estimated Cooling Time</div>
+          <div class="stat-val" id="resCoolSec">14.4 sec</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Wall Thickness (Inches)</div>
+          <div class="stat-val" id="resWallIn">0.098 in</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Typical Share of Cycle</div>
+          <div class="stat-val">65%&ndash;80%</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Injection Molding Process Engineering Reference</h2>
+      <div class="guide-item">
+        <h3>1. The Golden Rule of Molding Troubleshooting: Change One Variable at a Time</h3>
+        <p>Adjusting melt temperature, injection velocity, and holding pressure simultaneously masks the true root cause and destabilizes the process. Always isolate whether a defect occurs during the <strong>Filling stage</strong> (short shots, jetting, burn marks), the <strong>Packing/Holding stage</strong> (sink marks, flash, dimensional variation), or the <strong>Cooling/Ejection stage</strong> (warpage, ejector pin marks).</p>
+      </div>
+      <div class="guide-item">
+        <h3>2. Clamping Tonnage &amp; Parting Line Separation</h3>
+        <div class="formula-tag">Required Tonnage = Projected Area (in&sup2;) &times; Resin Factor (tons/in&sup2;) &times; Safety Margin</div>
+        <p>Press clamping force must exceed the total hydraulic force pushing the mold halves apart during peak cavity packing pressure. Running too little tonnage causes parting-line flash; running excessive tonnage crushes parting-line vents, trapping gas and causing burn marks.</p>
+      </div>
+      <div class="guide-item">
+        <h3>3. Why Cooling Time Scales with the Square of Wall Thickness</h3>
+        <div class="formula-tag">Cooling Time &prop; (Wall Thickness)&sup2; / Thermal Diffusivity</div>
+        <p>Heat conducts out of molten plastic through the steel mold walls proportionally to the square of the thickest wall section. Doubling a part's wall thickness from 1.5 mm to 3.0 mm quadruples the required cooling time.</p>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>More Free Engineering &amp; Utility Tools</h2>
+      <p class="card-sub">Explore companion browser-based calculators across the NetCheck utility network.</p>
+      <div class="cross-links">
+        <a href="https://shop.mynetcheckrrh.com/" class="tool-link">
+          <strong>ShopCalc Machinist Tools</strong>
+          <span>Speeds &amp; Feeds, Bolt Circle PCD &amp; Tap Drill Charts</span>
+        </a>
+        <a href="https://convert.mynetcheckrrh.com/" class="tool-link">
+          <strong>QuickConvert Unit Converter</strong>
+          <span>Metric &amp; US Imperial Length, Weight, Temp &amp; Area</span>
+        </a>
+        <a href="https://compress.mynetcheckrrh.com/" class="tool-link">
+          <strong>QuickCompress Image Tool</strong>
+          <span>Private Browser Photo Compressor &amp; Resizer</span>
+        </a>
+        <a href="https://mynetcheckrrh.com/" class="tool-link">
+          <strong>NetCheck Speed Test</strong>
+          <span>Live Ping, Jitter, Download &amp; Upload Diagnostics</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-wrap">
+      <div>MoldCalc &copy; 2027 &bull; Free Injection Molding Troubleshooter &amp; Process Reference</div>
+      <div class="footer-links">
+        <a href="index.html">Home</a>
+        <a href="guides.html">Guides</a>
+        <a href="about.html">About</a>
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="contact.html">Contact</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const defects = [
+      {
+        id: "short-shot",
+        name: "Short Shots (Incomplete Fill)",
+        category: "Filling & Pressure",
+        summary: "Molten plastic freezes before completely filling the farthest extremities, thin ribs, or corners of the mold cavity.",
+        causes: [
+          "Insufficient shot size / feed stroke or zero screw cushion at transfer",
+          "Injection pressure or fill speed too low, allowing flow front to freeze early",
+          "Melt temperature or mold surface temperature too cold",
+          "Blocked or undersized parting-line vents trapping air at end-of-fill"
+        ],
+        fixes: [
+          "Verify screw cushion remains at 3-6 mm (0.12-0.25 in) after holding; increase shot size if cushion hits zero.",
+          "Increase primary injection speed to fill the cavity faster before viscosity rises.",
+          "Raise peak injection pressure limit so the machine is not pressure-limited during fill.",
+          "Increase barrel zone temperatures (within resin datasheet limits) and check mold water temperature."
+        ],
+        tooling: [
+          "Clean parting-line vents (typically 0.015-0.030 mm deep depending on resin) and add end-of-fill venting.",
+          "Check non-return valve (check ring) wear if cushion varies wildly shot-to-shot.",
+          "Verify gate land length is not overly long or undersized for wall thickness."
+        ]
+      },
+      {
+        id: "flash",
+        name: "Flash / Parting Line Burrs",
+        category: "Clamping & Packing",
+        summary: "Thin excess plastic escapes along the parting line, ejector pins, or core slides during fill or pack.",
+        causes: [
+          "Press clamping tonnage too low for projected cavity area and packing pressure",
+          "Excessive packing/holding pressure or late V-to-P (velocity-to-pressure) transfer",
+          "Melt temperature too hot, lowering resin viscosity below vent clearance",
+          "Worn parting line, debris on mold faces, or mold platen deflection"
+        ],
+        fixes: [
+          "Switch V-to-P transfer earlier (at 95%-98% visual fill) to eliminate cavity pressure spikes.",
+          "Reduce holding/packing pressure and holding time once gate freeze is confirmed.",
+          "Increase press clamping tonnage (verify platen parallelism and tie-bar balance).",
+          "Lower barrel melt temperature by 5-10 C increments if resin viscosity is overly fluid."
+        ],
+        tooling: [
+          "Clean parting line faces thoroughly and inspect for dings, burrs, or trapped plastic.",
+          "Check vent depths - vents deeper than 0.035 mm will flash low-viscosity resins like PP, PA, and POM.",
+          "Ensure mold projected center aligns with press platen centerline."
+        ]
+      },
+      {
+        id: "sink-marks",
+        name: "Sink Marks & Surface Depressions",
+        category: "Packing & Cooling",
+        summary: "Localized inward surface depressions appearing over thick ribs, bosses, or internal wall transitions as the core shrinks.",
+        causes: [
+          "Insufficient holding/packing pressure or holding time shorter than gate freeze time",
+          "Thick rib or boss sections (>60% of nominal wall thickness) cooling slower than surrounding skin",
+          "Shot cushion depleted before packing finishes",
+          "Melt or mold temperature excessively hot, increasing volumetric shrinkage"
+        ],
+        fixes: [
+          "Increase holding/packing pressure in 50-100 bar (700-1,500 psi) increments.",
+          "Extend holding time until gate freeze is reached (verify by weighing parts at increasing hold times).",
+          "Confirm a consistent 3-6 mm screw cushion remains at the end of holding.",
+          "Reduce mold coolant temperature on the appearance side to stiffen the outer skin faster."
+        ],
+        tooling: [
+          "Keep rib thickness at 40%-60% of the adjoining nominal wall thickness.",
+          "Enlarge gate cross-section if the gate freezes before thick internal sections are packed.",
+          "Core out heavy mounting bosses where possible."
+        ]
+      },
+      {
+        id: "burn-marks",
+        name: "Burn Marks / Dieseling",
+        category: "Venting & Speed",
+        summary: "Dark brown or black scorching at the end of fill, blind pockets, or rib tips caused by compressed trapped air igniting.",
+        causes: [
+          "Trapped air compressed rapidly at end-of-fill (diesel effect)",
+          "Clogged, painted-over, or missing parting-line vents",
+          "Injection fill speed too fast at the end of the stroke",
+          "Excessive melt temperature or high back pressure shearing the polymer"
+        ],
+        fixes: [
+          "Use multi-stage injection profiling to slow down fill speed during the final 10%-15% of cavity fill.",
+          "Clean all parting-line vents with solvent and brass tools (never steel scrapers).",
+          "Reduce clamping tonnage slightly if excessive clamp force is crushing parting-line vents shut.",
+          "Lower barrel nozzle and front-zone temperatures if burning appears throughout the melt stream."
+        ],
+        tooling: [
+          "Add perimeter vents around the last areas to fill and vent blind ribs via ejector pins or porous steel inserts.",
+          "Check nozzle tip orifice for dead spots where degraded resin accumulates."
+        ]
+      },
+      {
+        id: "silver-streaks",
+        name: "Silver Streaks / Splay Marks",
+        category: "Material & Moisture",
+        summary: "Silvery, feathery streaks radiating along the flow direction caused by moisture steam or degraded gas bubbles.",
+        causes: [
+          "Hygroscopic resin (PA, PC, ABS, PET, PBT) not dried properly before molding",
+          "Melt temperature too high or excessive residence time causing thermal gas generation",
+          "Air entrapment during screw recovery (insufficient back pressure or excessive decompression)",
+          "Condensation sweating on cold mold surfaces"
+        ],
+        fixes: [
+          "Verify resin drying temperature, time, and desiccant dryer dew point (-40 C / -40 F recommended).",
+          "Increase back pressure to 5-10 bar hydraulic (50-100 bar plastic pressure) to compact pellets and expel air.",
+          "Reduce decompression (suck-back) distance to the minimum needed to stop nozzle drool.",
+          "Lower rear/middle barrel temperatures or reduce screw RPM to minimize shear heating."
+        ],
+        tooling: [
+          "Inspect hopper dryer air hoses, desiccant beds, and hopper lid seals for ambient moisture leaks.",
+          "Raise mold coolant temperature above ambient dew point if mold sweating is observed."
+        ]
+      },
+      {
+        id: "warpage",
+        name: "Warpage & Part Distortion",
+        category: "Cooling & Stress",
+        summary: "Twisting, bowing, or out-of-flatness after ejection due to differential shrinkage and molded-in residual stress.",
+        causes: [
+          "Uneven mold temperature between cavity (A-side) and core (B-side)",
+          "Over-packing near the gate while far extremities experience lower packing pressure",
+          "Ejecting parts while still too hot and soft, or uneven ejector pin stroke",
+          "Fiber orientation shrinkage differences in glass-filled resins"
+        ],
+        fixes: [
+          "Balance cavity and core mold temperatures using dual thermolators; adjust differential deliberately to counter curl.",
+          "Reduce excessive packing pressure near the gate to minimize molded-in orientation stress.",
+          "Extend cooling time so parts eject rigid and below their heat deflection threshold.",
+          "Slow down ejection speed slightly if parts distort on the pins."
+        ],
+        tooling: [
+          "Check water channels for scale buildup or blocked baffles causing hot spots.",
+          "Verify ejector pin lengths are flush and balanced across the part.",
+          "Evaluate gate location so flow fronts fill symmetrically."
+        ]
+      },
+      {
+        id: "jetting",
+        name: "Jetting (Worm-Like Flow Tracks)",
+        category: "Gate & Fill Profile",
+        summary: "A squiggly, snake-like strand of cooled resin shoots across an open cavity before bulk filling begins.",
+        causes: [
+          "High initial injection speed through a small gate into an open cavity without impinging on a wall",
+          "Gate positioned straight into an open area instead of aimed at a core pin or wall",
+          "Low melt temperature causing the initial stream to skin over before fusing"
+        ],
+        fixes: [
+          "Program a slow initial injection speed until the melt stream bridges the gate and contacts an opposing wall, then ramp up.",
+          "Increase melt temperature and mold temperature slightly to improve fusion of the initial stream."
+        ],
+        tooling: [
+          "Relocate or angle the gate so entering melt impinges immediately against a cavity wall or core pin.",
+          "Change a round pinpoint gate to a fan or tab gate to widen the flow front."
+        ]
+      },
+      {
+        id: "weld-lines",
+        name: "Weld Lines / Knit Lines",
+        category: "Flow Front Fusion",
+        summary: "Visible hairline or weak seam where two separate melt fronts meet around a hole, boss, or multiple gates.",
+        causes: [
+          "Melt front temperature drops too low before the two streams meet and fuse",
+          "Air or mold release trapped at the confluence line preventing molecular entanglement",
+          "Slow fill speed allowing flow fronts to cool excessively"
+        ],
+        fixes: [
+          "Increase melt temperature and mold surface temperature to keep flow fronts hot at the meeting point.",
+          "Increase injection fill speed so the two streams meet rapidly with maximum thermal energy.",
+          "Increase holding pressure to press the meeting fronts together tightly."
+        ],
+        tooling: [
+          "Add an air vent or overflow well directly at the weld-line location.",
+          "Avoid spraying silicone mold release near weld areas."
+        ]
+      },
+      {
+        id: "voids",
+        name: "Internal Voids / Vacuum Bubbles",
+        category: "Packing & Drying",
+        summary: "Trapped spherical or elongated bubbles inside thick clear or opaque cross-sections.",
+        causes: [
+          "Vacuum shrinkage voids: outer skin freezes rigid while thick molten core shrinks inward without packing",
+          "Gas/moisture bubbles: trapped moisture or volatiles expanding inside the melt"
+        ],
+        fixes: [
+          "Diagnose first: Vacuum voids appear in the thickest sections and shrink when holding pressure increases; gas bubbles appear randomly and require drying.",
+          "For vacuum voids: raise holding pressure, extend holding time, and raise mold temperature slightly so the skin stays flexible longer during packing.",
+          "For gas bubbles: dry the resin thoroughly and increase screw back pressure."
+        ],
+        tooling: [
+          "Increase gate size so packing pressure reaches thick interior sections before gate freeze.",
+          "Redesign thick solid bosses into ribbed or cored geometries."
+        ]
+      },
+      {
+        id: "flow-marks",
+        name: "Flow Marks / Ripples / Tiger Stripes",
+        category: "Filling & Temperature",
+        summary: "Concentric wavy bands or alternating glossy/dull bands radiating outward from the gate.",
+        causes: [
+          "Cold slug from the nozzle tip entering the cavity and hesitating",
+          "Injection speed too slow, causing the flow front to repeatedly freeze and break through",
+          "Mold surface too cold for high-viscosity or filled resins"
+        ],
+        fixes: [
+          "Increase injection fill speed to maintain a continuous, steady flow front.",
+          "Increase nozzle temperature and add/verify a nozzle heater band to prevent cold slugs.",
+          "Raise mold surface temperature to improve surface replication."
+        ],
+        tooling: [
+          "Ensure a cold-slug well is machined at the base of the sprue and runner intersections.",
+          "Verify sprue bushing radius matches machine nozzle radius (nozzle radius slightly smaller than sprue radius)."
+        ]
+      }
+    ];
+
+    const defectSelect = document.getElementById("defectSelect");
+    const defectPills = document.getElementById("defectPills");
+    const defectSearch = document.getElementById("defectSearch");
+
+    function renderSelector(filterText = "") {
+      const q = filterText.trim().toLowerCase();
+      const filtered = defects.filter(d =>
+        d.name.toLowerCase().includes(q) ||
+        d.category.toLowerCase().includes(q) ||
+        d.summary.toLowerCase().includes(q) ||
+        d.causes.some(c => c.toLowerCase().includes(q))
+      );
+
+      defectSelect.innerHTML = "";
+      defectPills.innerHTML = "";
+
+      const list = filtered.length ? filtered : defects;
+      list.forEach((d, idx) => {
+        const opt = document.createElement("option");
+        opt.value = d.id;
+        opt.textContent = d.name + " (" + d.category + ")";
+        defectSelect.appendChild(opt);
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "pill-btn" + (idx === 0 ? " active" : "");
+        btn.textContent = d.name.split(" (")[0];
+        btn.dataset.id = d.id;
+        btn.addEventListener("click", () => selectDefect(d.id));
+        defectPills.appendChild(btn);
+      });
+
+      if (list.length) {
+        selectDefect(list[0].id);
+      }
+    }
+
+    function selectDefect(id) {
+      const item = defects.find(d => d.id === id) || defects[0];
+      defectSelect.value = item.id;
+      document.querySelectorAll(".pill-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.id === item.id);
+      });
+
+      document.getElementById("diagName").textContent = item.name;
+      document.getElementById("diagCategory").textContent = item.category;
+      document.getElementById("diagSummary").textContent = item.summary;
+      document.getElementById("diagCauses").innerHTML = item.causes.map(c => "<li>" + c + "</li>").join("");
+      document.getElementById("diagFixes").innerHTML = item.fixes.map(f => "<li>" + f + "</li>").join("");
+      document.getElementById("diagTooling").innerHTML = item.tooling.map(t => "<li>" + t + "</li>").join("");
+    }
+
+    defectSelect.addEventListener("change", e => selectDefect(e.target.value));
+    defectSearch.addEventListener("input", e => renderSelector(e.target.value));
+    renderSelector();
+
+    const clampUnit = document.getElementById("clampUnit");
+    const partArea = document.getElementById("partArea");
+    const cavityCount = document.getElementById("cavityCount");
+    const runnerArea = document.getElementById("runnerArea");
+    const resinFactor = document.getElementById("resinFactor");
+    const safetyMargin = document.getElementById("safetyMargin");
+
+    clampUnit.addEventListener("change", () => {
+      const isMetric = clampUnit.value === "metric";
+      document.getElementById("partAreaLabel").textContent = isMetric ? "Projected Area per Cavity (cm2)" : "Projected Area per Cavity (in2)";
+      document.getElementById("runnerAreaLabel").textContent = isMetric ? "Cold Runner Projected Area (cm2)" : "Cold Runner Projected Area (in2)";
+      if (isMetric) {
+        partArea.value = (parseFloat(partArea.value || 0) * 6.4516).toFixed(1);
+        runnerArea.value = (parseFloat(runnerArea.value || 0) * 6.4516).toFixed(1);
+      } else {
+        partArea.value = (parseFloat(partArea.value || 0) / 6.4516).toFixed(2);
+        runnerArea.value = (parseFloat(runnerArea.value || 0) / 6.4516).toFixed(2);
+      }
+      calcTonnage();
+    });
+
+    function calcTonnage() {
+      const isMetric = clampUnit.value === "metric";
+      const pArea = Math.max(0, parseFloat(partArea.value) || 0);
+      const cav = Math.max(1, parseInt(cavityCount.value, 10) || 1);
+      const rArea = Math.max(0, parseFloat(runnerArea.value) || 0);
+      const factorTonsIn2 = parseFloat(resinFactor.value) || 3.0;
+      const margin = Math.max(0, parseFloat(safetyMargin.value) || 0) / 100;
+      const totalArea = pArea * cav + rArea;
+
+      if (isMetric) {
+        const metricFactor = factorTonsIn2 * 0.140614;
+        const baseTons = totalArea * metricFactor;
+        const recTons = baseTons * (1 + margin);
+        document.getElementById("resTotalArea").textContent = totalArea.toFixed(1) + " cm2";
+        document.getElementById("resBaseTons").textContent = baseTons.toFixed(1) + " t";
+        document.getElementById("resRecTons").textContent = recTons.toFixed(1) + " t";
+      } else {
+        const baseTons = totalArea * factorTonsIn2;
+        const recTons = baseTons * (1 + margin);
+        document.getElementById("resTotalArea").textContent = totalArea.toFixed(2) + " in2";
+        document.getElementById("resBaseTons").textContent = baseTons.toFixed(1) + " Tons";
+        document.getElementById("resRecTons").textContent = recTons.toFixed(1) + " Tons";
+      }
+    }
+    [partArea, cavityCount, runnerArea, resinFactor, safetyMargin].forEach(el => el.addEventListener("input", calcTonnage));
+    calcTonnage();
+
+    const partWeight = document.getElementById("partWeight");
+    const shotCavities = document.getElementById("shotCavities");
+    const runnerWeight = document.getElementById("runnerWeight");
+    const barrelRatedOz = document.getElementById("barrelRatedOz");
+    const resinSg = document.getElementById("resinSg");
+
+    function calcShot() {
+      const pw = Math.max(0, parseFloat(partWeight.value) || 0);
+      const cav = Math.max(1, parseInt(shotCavities.value, 10) || 1);
+      const rw = Math.max(0, parseFloat(runnerWeight.value) || 0);
+      const ratedOz = Math.max(0.1, parseFloat(barrelRatedOz.value) || 1);
+      const sg = parseFloat(resinSg.value) || 1.05;
+
+      const totalShot = pw * cav + rw;
+      const barrelMaxGrams = ratedOz * 28.3495 * (sg / 1.05);
+      const pct = (totalShot / barrelMaxGrams) * 100;
+
+      document.getElementById("resShotGrams").textContent = totalShot.toFixed(1) + " g";
+      document.getElementById("resBarrelGrams").textContent = barrelMaxGrams.toFixed(1) + " g";
+      document.getElementById("resBarrelPct").textContent = pct.toFixed(1) + "%";
+
+      const statusEl = document.getElementById("shotStatus");
+      statusEl.className = "status-note";
+      if (pct < 20) {
+        statusEl.classList.add("warn");
+        statusEl.textContent = "Low Utilization (<20%): Long barrel residence time increases risk of thermal degradation, splay, and color shift.";
+      } else if (pct > 80) {
+        statusEl.classList.add("danger");
+        statusEl.textContent = "High Utilization (>80%): Risk of insufficient melt plasticizing capacity, erratic cushion, and short shots.";
+      } else {
+        statusEl.textContent = "Optimal Utilization (20%-80%): Healthy residence time and stable cushion control.";
+      }
+    }
+    [partWeight, shotCavities, runnerWeight, barrelRatedOz, resinSg].forEach(el => el.addEventListener("input", calcShot));
+    calcShot();
+
+    const wallThick = document.getElementById("wallThick");
+    const coolingResin = document.getElementById("coolingResin");
+    const moldTempCond = document.getElementById("moldTempCond");
+
+    function calcCooling() {
+      const t = Math.max(0.2, parseFloat(wallThick.value) || 2.0);
+      const kResin = parseFloat(coolingResin.value) || 1.15;
+      const kMold = parseFloat(moldTempCond.value) || 1.0;
+      const sec = 2.0 * kResin * kMold * (t * t);
+      const inches = t / 25.4;
+
+      document.getElementById("resCoolSec").textContent = sec.toFixed(1) + " sec";
+      document.getElementById("resWallIn").textContent = inches.toFixed(3) + " in";
+    }
+    [wallThick, coolingResin, moldTempCond].forEach(el => el.addEventListener("input", calcCooling));
+    calcCooling();
+  </script>
+</body>
+</html>
